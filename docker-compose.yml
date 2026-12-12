@@ -1,0 +1,54 @@
+services:
+  clutter:
+    build: .
+    container_name: clutter
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Single-volume mode: mount one host folder at /data
+      - ./data:/data
+
+      # Multi-mount spindown-safe mode (uncomment below + MOUNTS env var):
+      # - /mnt/ssd1:/mnt/ssd1
+      # - /mnt/hdd-pool:/mnt/hdd-pool
+      # - /mnt/hdd1:/mnt/hdd1:ro
+
+      # Optional: separate mount point for Trash (set TRASH_DIR=/trash below)
+      # - /mnt/ssd1/clutter-trash:/trash
+
+      # Persistent SSD thumbnail cache (true LRU, safe to delete anytime)
+      - clutter-cache:/cache
+      # Persistent users, permissions, mount labels, folder cache, shares & shortcuts
+      - clutter-config:/config
+    environment:
+      PORT: "8080"
+      DATA_DIR: "/data"
+      # Optional comma-separated mounts: "id:/path:Display Label[:ro]"
+      # Sleeping HDDs / mergerfs pools are never touched until explicitly opened.
+      # MOUNTS: "ssd1:/mnt/ssd1:SSD1,hdd-pool:/mnt/hdd-pool:HDD Pool,hdd1:/mnt/hdd1:HDD1:ro"
+      CACHE_DIR: "/cache"
+      # Automatic LRU thumbnail cache pruning (set "0" to disable either limit)
+      CACHE_MAX_MB: "512"
+      CACHE_MAX_AGE_DAYS: "60"
+      CONFIG_DIR: "/config"
+      # "trash" moves deleted files to Trash (safe default); "permanent" removes immediately
+      DELETE_MODE: "trash"
+      # Optional separate mount point for Trash (defaults to /data/.trash or /config/trash in MOUNTS mode)
+      TRASH_DIR: ""
+      # Automatically purge trashed files older than N days (set "0" to disable auto-purge)
+      TRASH_RETENTION_DAYS: "30"
+      # Set "true" to run strictly read-only (hides & blocks all mutations)
+      READ_ONLY: "false"
+      SHOW_HIDDEN: "false"
+      # Built-in auth: leave AUTH_PASSWORD empty to disable login (e.g. trusted LAN / Tailscale)
+      AUTH_USERNAME: "admin"
+      AUTH_PASSWORD: "changeme"
+      # Set a fixed random string so login sessions survive container restarts
+      AUTH_SECRET: ""
+      # Set "true" when served behind an HTTPS reverse proxy
+      AUTH_COOKIE_SECURE: "false"
+
+volumes:
+  clutter-cache:
+  clutter-config:

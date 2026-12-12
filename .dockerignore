@@ -1,0 +1,11 @@
+.git
+frontend/node_modules
+frontend/dist
+*.tsbuildinfo
+backend/web/dist/*
+!backend/web/dist/.gitkeep
+sample-data
+test-mounts
+.cache
+*.log
+.DS_Store

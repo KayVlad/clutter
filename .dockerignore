@@ -9,3 +9,6 @@ test-mounts
 .cache
 *.log
 .DS_Store
+
+/data/
+/docker-compose.override.yml
